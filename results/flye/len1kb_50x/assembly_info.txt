@@ -1,0 +1,4 @@
+#seq_name	length	cov.	circ.	repeat	mult.	alt_group	graph_path
+contig_1	3621926	47	Y	N	1	*	1
+contig_4	41924	51	Y	N	1	*	4
+contig_2	9400	40	N	Y	1	2	*,2,*

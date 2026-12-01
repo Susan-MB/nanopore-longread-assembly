@@ -1,0 +1,5 @@
+name: quast
+channels:
+  - conda-forge
+dependencies: []
+prefix: /home/susan/miniforge3/envs/quast

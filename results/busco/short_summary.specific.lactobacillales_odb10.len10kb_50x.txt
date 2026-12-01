@@ -1,0 +1,29 @@
+# BUSCO version is: 6.1.0 
+# The lineage dataset is: lactobacillales_odb10 (Creation date: 2024-01-08, number of genomes: 304, number of BUSCOs: 402)
+# Summarized benchmarking in BUSCO notation for file /home/susan/nanopore/results/subsample/results/flye/len10kb_50x/assembly.fasta
+# BUSCO was run in mode: prok_genome_prod
+# Gene predictor used: prodigal
+
+	***** Results: *****
+
+	C:86.6%[S:86.6%,D:0.0%],F:8.7%,M:4.7%,n:402	   
+	348	Complete BUSCOs (C)			   
+	348	Complete and single-copy BUSCOs (S)	   
+	0	Complete and duplicated BUSCOs (D)	   
+	35	Fragmented BUSCOs (F)			   
+	19	Missing BUSCOs (M)			   
+	402	Total BUSCO groups searched		   
+
+Assembly Statistics:
+	2	Number of scaffolds
+	2	Number of contigs
+	3670311	Total length
+	0.000%	Percent gaps
+	3 Mbp	Scaffold N50
+	3 Mbp	Contigs N50
+
+
+Dependencies and versions:
+	hmmsearch: 3.4
+	bbtools: None
+	prodigal: 2.6.3

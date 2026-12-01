@@ -1,0 +1,5 @@
+name: flye
+channels:
+  - conda-forge
+dependencies: []
+prefix: /home/susan/miniforge3/envs/flye

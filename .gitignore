@@ -1,0 +1,26 @@
+# Raw and subsampled sequencing reads
+*.fastq
+*.fastq.gz
+*.fq
+*.fq.gz
+
+# Large assembly & alignment binaries/intermediates
+*.bam
+*.bai
+*.paf
+*.gfa
+*.gv
+*assembly_graph*
+00-assembly/
+10-consensus/
+20-repeat/
+30-contigger/
+40-polishing/
+calls_to_draft.bam*
+consensus_probs.hdf
+
+# Nextflow / Singularity / Conda caches
+work/
+.nextflow*
+*.img
+*.sif
