@@ -202,7 +202,7 @@ Several defaults would have changed the analysis, and were overridden in `params
 | `busco_lineage` | `auto_euk` | `lactobacillales_odb10` | the organism is a bacterium |
 | `ont_fastplong_args` | (read filtering on) | `-A -Q` | the default quality filter removed ~35% of the reads (12,690 to 8,272) and ~52% of the bases (185 to 89 Mb) |
 
-The Medaka container for v2.2.2 lacks the `r1041_e82_400bps_fast_g632` model file that my conda install of the same Medaka version contains. The model file was therefore bind-mounted into the Medaka task (`local_limits.config`). Without it, the step fails with a missing-model error.
+The Medaka container for v2.2.2 lacks the `r1041_e82_400bps_fast_g632` model file that my conda install of the same Medaka version contains. The model file was therefore bind-mounted into the Medaka task (`local_limits.config`). Without it, the step fails with a missing-model error. The Medaka task's command line (`.command.sh`) confirms `--model r1041_e82_400bps_fast_g632`.
 
 **Three runs compared** (5 kb set, BUSCO `lactobacillales_odb10`, 402 genes):
 
@@ -306,3 +306,19 @@ Raw and subsampled FASTQ files are not included in this repository. The accessio
 - Repeat the subsampling with several seeds to quantify run-to-run variation.
 - Try a narrower BUSCO lineage if one exists for this species.
 - Compare against a reference assembly of the species, if a suitable one is available.
+
+---
+
+## 12. Where the numbers come from
+
+| README section | Source files |
+|---|---|
+| 2. Read QC | `results/qc/NanoStats.txt` |
+| 3. Subsampled sets | `results/qc/subsample_seqkit_stats.txt`, awk script in section 10 |
+| 4. Flye assemblies | `results/flye/*/assembly_info.txt`, `results/compare/*.paf` |
+| 5. QUAST and BUSCO | `results/quast/`, `results/busco/` |
+| 6. Polishing | `results/busco/*fast_g632.txt`, `results/busco/*hac_g632.txt`, `results/medaka/` |
+| 7.1 Nextflow subsampling | `workflow/main.nf`, `results/qc/nextflow_vs_manual_md5.txt` |
+| 7.2 nf-core runs | `results/nfcore_default/`, `results/nfcore_matched/` |
+
+`workflow/samplesheet.csv`, `params.yaml` and `local_limits.config` contain paths from the machine used for the analysis and need to be adapted. The Medaka bind mount in `local_limits.config` points to a model file in a local conda installation.
