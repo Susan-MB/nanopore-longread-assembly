@@ -169,10 +169,10 @@ Polished consensus (`fast` model, checked with `seqkit stats`): 2 contigs, 3,670
 
 ### 7.1 Own workflow for length filtering and subsampling
 
-The manual `seqkit` + `rasusa` steps from section 3 were re-implemented as a small Nextflow workflow (`main.nf`), with each tool running in its own pinned container: seqkit 2.14.0 (`community.wave.seqera.io/library/seqkit:2.14.0--11e739c316bd874b`) and rasusa 5.1.1 (`community.wave.seqera.io/library/rasusa:5.1.1--2c2a4a061adb5d85`). The length cutoffs, coverage, genome size, random seed and output folder are workflow parameters, and the three cutoffs run in parallel as separate tasks.
+The manual `seqkit` + `rasusa` steps from section 3 were re-implemented as a small Nextflow workflow (`workflow/main.nf`), with each tool running in its own pinned container: seqkit 2.14.0 (`community.wave.seqera.io/library/seqkit:2.14.0--11e739c316bd874b`) and rasusa 5.1.1 (`community.wave.seqera.io/library/rasusa:5.1.1--2c2a4a061adb5d85`). The length cutoffs, coverage, genome size, random seed and output folder are workflow parameters, and the three cutoffs run in parallel as separate tasks.
 
 ```bash
-nextflow run main.nf --reads SRR41292141_1.fastq.gz --outdir results_own_raw
+nextflow run workflow/main.nf -c workflow/nextflow.config --reads SRR41292141_1.fastq.gz --outdir results_own_raw
 ```
 
 Defaults: cutoffs 1000, 5000 and 10000 bp; coverage 50x; genome size 3.7 Mb; rasusa seed 42.

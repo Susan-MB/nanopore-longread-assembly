@@ -1,0 +1,29 @@
+ALIGN:
+  minimap2: 2.30-r1287
+BGZIP:
+  htslib: 1.23.1
+  xz: 5.8.3
+BGZIP_FLYE_ONT:
+  htslib: 1.23.1
+  xz: 5.8.3
+BUSCO:
+  busco: 6.1.0
+FASTPLONG_ONT:
+  fastplong: 0.4.1
+FLYE_ONT:
+  flye: 2.9.5-b1801
+MEDAKA:
+  medaka: 2.2.2
+QUAST:
+  quast: 5.3.0
+SAMTOOLS_FAIDX:
+  samtools: 1.24
+SAMTOOLS_FLAGSTAT:
+  samtools: 1.24
+SAMTOOLS_IDXSTATS:
+  samtools: 1.24
+SAMTOOLS_STATS:
+  samtools: 1.24
+Workflow:
+    nf-core/genomeassembler: v2.0.1-gc608622
+    Nextflow: 26.10.7

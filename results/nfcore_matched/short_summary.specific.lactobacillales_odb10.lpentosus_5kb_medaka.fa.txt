@@ -1,6 +1,6 @@
 # BUSCO version is: 6.1.0 
 # The lineage dataset is: lactobacillales_odb10 (Creation date: 2024-01-08, number of genomes: 304, number of BUSCOs: 402)
-# Summarized benchmarking in BUSCO notation for file /home/susan/nanopore/results/medaka/len5kb_50x/consensus.fasta
+# Summarized benchmarking in BUSCO notation for file /home/susan/nanopore/work/d2/b4061d71e62b1a082d8a260f36d56d/input_seqs/lpentosus_5kb_medaka.fa
 # BUSCO was run in mode: prok_genome_prod
 # Gene predictor used: prodigal
 
@@ -15,9 +15,9 @@
 	402	Total BUSCO groups searched		   
 
 Assembly Statistics:
-	2	Number of scaffolds
-	2	Number of contigs
-	3670894	Total length
+	3	Number of scaffolds
+	3	Number of contigs
+	3671774	Total length
 	0.000%	Percent gaps
 	3 Mbp	Scaffold N50
 	3 Mbp	Contigs N50
