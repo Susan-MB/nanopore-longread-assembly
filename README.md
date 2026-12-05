@@ -224,9 +224,15 @@ Raw and subsampled FASTQ files are not included in this repository. The accessio
 
 ---
 
-## 9. Next steps
+## 9. Nextflow Workflow & Reproducibility Verification (`subsample_workflow.nf`)
 
-- Port the workflow to Nextflow with containerised steps.
-- Repeat the subsampling with several seeds to quantify run-to-run variation.
-- Try a narrower BUSCO lineage if one exists for this species.
-- Compare against a reference assembly of the species, if a suitable one is available.
+Ported the length-filtering (`seqkit`) and subsampling (`rasusa`, 50x coverage, 3.7 Mb genome size, seed 42) steps to a parameterized Nextflow DSL2 workflow (`subsample_workflow.nf`) configured with Docker (`docker.config`, `process.stageInMode = 'copy'`) using `quay.io/biocontainers/seqkit:2.8.2--h9ee0642_0` and `ghcr.io/mbhall88/rasusa:2.2.2`.
+
+- **Disk-conscious execution:** Running cutoffs (`1000`, `5000`, `10000`) sequentially via a temporary JSON params file (`-params-file`) and cleaning intermediate `work/` directories (`nextflow clean -f`) between runs kept local `/` usage manageable when staging the ~3 GB raw FASTQ (`SRR41292141_1.fastq.gz`, `md5sum`: `cff8a241fb21caa8fb60ec2c82d74141`).
+- **Verification against manual runs:** Running `subsample_workflow.nf` on the raw FASTQ reproduced the manual `len1kb_50x.fastq.gz`, `len5kb_50x.fastq.gz`, and `len10kb_50x.fastq.gz` datasets identically in both read counts/lengths (`seqkit stats -a`) and uncompressed sequence checksums (`zcat ... | md5sum`):
+
+| Cutoff | Reads (`num_seqs`) | Total Bases (`sum_len`) | `min_len` | `avg_len` | Uncompressed `md5sum` (`zcat ... \| md5sum`) |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **1 kb (`1000`)** | 22,397 | 185,000,444 | 1,000 | 8,260.1 | `4edd09a093942e3e5fc930bd0f601ee8` |
+| **5 kb (`5000`)** | 12,690 | 185,002,063 | 5,000 | 14,578.6 | `f094a823d685b808298ba868f6afe6b4` |
+| **10 kb (`10000`)** | 9,230 | 185,006,537 | 10,001 | 20,044 | `e1157e9594eedea7da074de061834e1d` |

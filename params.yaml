@@ -1,0 +1,11 @@
+input: /home/susan/nanopore/samplesheet.csv
+outdir: /home/susan/nanopore/results_nfcore_matched
+strategy: single
+assembler: flye
+flye_mode: "--nano-raw"
+polish: medaka
+medaka_model: "r1041_e82_400bps_fast_g632"
+busco: true
+busco_lineage: "lactobacillales_odb10"
+quast: true
+ont_fastplong_args: "-A -Q"
