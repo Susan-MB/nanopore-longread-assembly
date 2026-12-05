@@ -315,10 +315,10 @@ Raw and subsampled FASTQ files are not included in this repository. The accessio
 |---|---|
 | 2. Read QC | `results/qc/NanoStats.txt` |
 | 3. Subsampled sets | `results/qc/subsample_seqkit_stats.txt`, awk script in section 10 |
-| 4. Flye assemblies | `results/flye/*/assembly_info.txt`, `results/compare/*.paf` |
+| 4. Flye assemblies | `results/flye/*/assembly_info.txt` (alignment coordinates are given in section 4; the PAF files were not kept) |
 | 5. QUAST and BUSCO | `results/quast/`, `results/busco/` |
 | 6. Polishing | `results/busco/*fast_g632.txt`, `results/busco/*hac_g632.txt`, `results/medaka/` |
 | 7.1 Nextflow subsampling | `workflow/main.nf`, `results/qc/nextflow_vs_manual_md5.txt` |
-| 7.2 nf-core runs | `results/nfcore_default/`, `results/nfcore_matched/` |
+| 7.2 nf-core runs | `results/nfcore_default/` (first-run BUSCO and QUAST values transcribed in `RESULTS_TRANSCRIBED.txt`), `results/nfcore_matched/` |
 
 `workflow/samplesheet.csv`, `params.yaml` and `local_limits.config` contain paths from the machine used for the analysis and need to be adapted. The Medaka bind mount in `local_limits.config` points to a model file in a local conda installation.
