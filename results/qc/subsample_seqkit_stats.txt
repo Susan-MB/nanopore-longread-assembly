@@ -1,0 +1,5 @@
+# seqkit stats -a of the three subsampled sets produced by the Nextflow workflow (copied from the terminal output of the verification run)
+file                                                        format  type  num_seqs      sum_len  min_len   avg_len  max_len      Q1      Q2      Q3  sum_gap     N50  N50_num  Q20(%)  Q30(%)  AvgQual  GC(%)  sum_n
+/home/susan/nanopore/results_own_raw/len10000_50x.fastq.gz  FASTQ   DNA      9,230  185,006,537   10,001    20,044   91,545  12,820  17,349  24,813        0  22,149    2,996   40.51   10.87    10.26  46.12      0
+/home/susan/nanopore/results_own_raw/len1000_50x.fastq.gz   FASTQ   DNA     22,397  185,000,444    1,000   8,260.1   72,314   2,162   4,744  10,867        0  15,505    3,671   40.78   10.98     10.3  46.11      0
+/home/susan/nanopore/results_own_raw/len5000_50x.fastq.gz   FASTQ   DNA     12,690  185,002,063    5,000  14,578.6   84,921   7,335  11,231  19,032        0  18,553    3,284   40.49   10.87    10.26  46.15      0

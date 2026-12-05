@@ -1,0 +1,5 @@
+# MD5 of the decompressed reads (zcat | md5sum). Transcribed from the terminal output of the comparison.
+# In each case the manual file and the Nextflow output gave the same sum.
+1 kb  (manual len1kb_50x  vs Nextflow len1000_50x):   4edd09a093942e3e5fc930bd0f601ee8
+5 kb  (manual len5kb_50x  vs Nextflow len5000_50x):   f094a823d685b808298ba868f6afe6b4
+10 kb (manual len10kb_50x vs Nextflow len10000_50x):  e1157e9594eedea7da074de061834e1d
