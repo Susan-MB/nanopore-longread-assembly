@@ -7,7 +7,8 @@ A small, documented project that goes from raw public Nanopore reads to a polish
 - A complete circular chromosome (~3.62 Mb) was assembled from every read set tested.
 - Minimum read lengths of 5 kb and 10 kb gave the same clean result (chromosome + one circular ~48 kb contig). A 1 kb minimum left the ~48 kb contig fragmented into two pieces.
 - Polishing with Medaka raised BUSCO completeness of the 5 kb assembly from 85.8% to 92.3%.
-- The basecaller and chemistry are not documented in the public record, so the Medaka model was chosen by inference (see [Limitations](#limitations)).
+- The basecaller and chemistry are not documented in the public record, so the Medaka model was chosen by inference (see [Limitations](#8-limitations)).
+- The length-filtering and subsampling steps were re-implemented as a small Nextflow workflow, and its output is byte-identical (decompressed) to the manual output. A published nf-core pipeline reproduced the manual BUSCO results only after its defaults were overridden (see [section 7](#7-workflow-implementations-nextflow)).
 
 ---
 
@@ -164,7 +165,67 @@ Polished consensus (`fast` model, checked with `seqkit stats`): 2 contigs, 3,670
 
 ---
 
-## 7. Limitations
+## 7. Workflow implementations (Nextflow)
+
+### 7.1 Own workflow for length filtering and subsampling
+
+The manual `seqkit` + `rasusa` steps from section 3 were re-implemented as a small Nextflow workflow (`main.nf`), with each tool running in its own pinned container: seqkit 2.14.0 (`community.wave.seqera.io/library/seqkit:2.14.0--11e739c316bd874b`) and rasusa 5.1.1 (`community.wave.seqera.io/library/rasusa:5.1.1--2c2a4a061adb5d85`). The length cutoffs, coverage, genome size, random seed and output folder are workflow parameters, and the three cutoffs run in parallel as separate tasks.
+
+```bash
+nextflow run main.nf --reads SRR41292141_1.fastq.gz --outdir results_own_raw
+```
+
+Defaults: cutoffs 1000, 5000 and 10000 bp; coverage 50x; genome size 3.7 Mb; rasusa seed 42.
+
+**Verification.** The workflow was run on the raw reads and its outputs were compared with the manual outputs from section 3:
+
+| Set | Reads | Total bases | Min length | Decompressed content vs. manual |
+|---|---|---|---|---|
+| 1 kb | 22,397 | 185,000,444 | 1,000 | identical (MD5) |
+| 5 kb | 12,690 | 185,002,063 | 5,000 | identical (MD5) |
+| 10 kb | 9,230 | 185,006,537 | 10,001 | identical (MD5) |
+
+The MD5 sums were computed on the decompressed reads (`zcat | md5sum`), because two gzip files can differ in bytes while holding the same reads. A first attempt used the 5 kb subsample as input by mistake. It ran without errors but produced non-informative output (no reads removed or added), and the per-set `seqkit stats` showed the problem, so the check against the raw-input counts is essential.
+
+This shows that the workflow reproduces the manual steps for this dataset and seed. It does not test other datasets or seeds.
+
+### 7.2 Published pipeline: nf-core/genomeassembler
+
+The assembly, polishing and evaluation steps were also run with `nf-core/genomeassembler` v2.0.1 (Nextflow 26.10.7, Docker profile) on the 5 kb, 50x reads, to check whether a standard pipeline reproduces the manual analysis. Container versions: fastplong 0.4.1, Flye 2.9.5-b1801, Medaka 2.2.2, minimap2 2.30, QUAST 5.3.0, BUSCO 6.1.0.
+
+Several defaults would have changed the analysis, and were overridden in `params.yaml`:
+
+| Parameter | Default | Used here | Reason |
+|---|---|---|---|
+| `assembler` | hifiasm | flye | hifiasm targets PacBio HiFi reads, the data here are ONT |
+| `flye_mode` | `--nano-hq` | `--nano-raw` | reads are ~Q10, as in the manual run |
+| `busco_lineage` | `auto_euk` | `lactobacillales_odb10` | the organism is a bacterium |
+| `ont_fastplong_args` | (read filtering on) | `-A -Q` | the default quality filter removed ~35% of the reads (12,690 to 8,272) and ~52% of the bases (185 to 89 Mb) |
+
+The Medaka container for v2.2.2 lacks the `r1041_e82_400bps_fast_g632` model file that my conda install of the same Medaka version contains. The model file was therefore bind-mounted into the Medaka task (`local_limits.config`). Without it, the step fails with a missing-model error.
+
+**Three runs compared** (5 kb set, BUSCO `lactobacillales_odb10`, 402 genes):
+
+| | Manual | Pipeline, defaults | Pipeline, matched settings |
+|---|---|---|---|
+| Input reads | 12,690 (~50x) | 8,272 (~24x) | 12,690 (~50x) |
+| Flye | 2.9.7-b1802 | 2.9.5-b1801 | 2.9.5-b1801 |
+| Medaka model | `fast_g632` | `sup_v5.2.0` | `fast_g632` (mounted) |
+| BUSCO complete, unpolished | 85.8% (345) | 78.9% (317) | 85.8% (345) |
+| BUSCO complete, polished | 92.3% (371) | 80.1% (322) | 92.3% (371) |
+| Fragmented / missing, polished | 25 / 6 | 49 / 31 | 25 / 6 |
+| Contigs | 2 | 2 | **3** |
+| Polished total length (bp) | 3,670,894 | 3,670,547 | 3,671,774 |
+
+With matched input and model, the pipeline reproduced the manual BUSCO counts exactly, both before and after polishing. With its defaults, it gave a clearly worse result, which cannot be attributed to a single cause because the input, the Medaka model and the Flye version all differed at once.
+
+In the matched run, QUAST's predicted gene count dropped from 2,659 to 2,624 after polishing, while the number of genes of at least 1,500 bp rose from 414 to 430. This is consistent with polishing repairing frameshifted genes, but it was not tested directly.
+
+**Unexplained difference: the third contig.** The matched pipeline assembly has three contigs, where the manual 5 kb assembly has two. From QUAST's length thresholds, the two smaller contigs are roughly 40.5 kb and 8.8 kb, which together are ~0.9 kb longer than the 48.4 kb plasmid-sized contig of the manual assembly. This resembles the split seen in the manual 1 kb assembly (section 4), but it was not confirmed by alignment. Possible causes, none tested, include the different Flye version (2.9.5 vs. 2.9.7) and different thread settings.
+
+---
+
+## 8. Limitations
 
 - **Unknown basecaller and chemistry.** The Medaka model was chosen by inference and compared against only one alternative, so it is not known to be the best available model. The pore type (R10.4.1) is an assumption.
 - **One random subsample per cutoff** (seed 42). Small differences between the 5 kb and 10 kb sets are within what sampling alone could produce. Repeating with several seeds would be needed to claim an ordering.
@@ -172,11 +233,25 @@ Polished consensus (`fast` model, checked with `seqkit stats`): 2 contigs, 3,670
 - **Only the 5 kb assembly was polished.** The other two sets were not.
 - **The 9.4 kb / 41.9 kb split in the 1 kb assembly** was explained by alignment but not examined further (for example, in an assembly graph viewer).
 - **Genome size** was approximate (3.7 Mb), so coverage values are estimates.
+- **The nf-core run is not fully matched to the manual run.** The container's Flye (2.9.5) differs from the version used by hand (2.9.7), and the pipeline assembly has an extra contig that was not investigated. The Medaka model was supplied by mounting a file from a conda install, not from the container.
+- **The Nextflow workflow was verified on one dataset and one seed.** It reproduces the manual outputs here; this does not show that it works for other inputs.
 - **Organism identification** is taken from the species name on the ENA run page. It was not independently verified, for example by 16S rRNA or average nucleotide identity against a reference genome.
 
 ---
 
-## 8. Reproducing this analysis
+## 9. Conclusion
+
+From public Oxford Nanopore reads of *Lactiplantibacillus pentosus* GMNL-77 (~845x raw coverage, median read quality ~Q10.6), a complete circular chromosome of ~3.62 Mb and a ~48 kb circular contig were assembled with Flye. Minimum read lengths of 5 kb and 10 kb gave the same clean result, while a 1 kb minimum left the ~48 kb sequence split into two overlapping contigs, which an alignment against the longer-read assembly supports. Contiguity was saturated for all three sets, so QUAST could not separate them, and BUSCO differed by only a few genes, which is within what a single subsample per cutoff could produce. The 5 kb set was therefore enough for this dataset.
+
+Gene-level completeness was the real weakness of the unpolished assemblies (84-87% BUSCO complete, many fragmented genes). Polishing with Medaka raised it to 92.3% for the 5 kb assembly. The `fast_g632` model, chosen by inference from the submitter's file name, outperformed the one alternative tested (`hac_g632`, 87.1%), but the true basecaller and chemistry remain unknown, so this model may not be the best available one.
+
+The analysis was then reproduced in Nextflow in two ways. A small workflow of my own for filtering and subsampling gave outputs identical to the manual ones, and `nf-core/genomeassembler` reproduced the manual BUSCO results exactly, but only after its defaults were checked and overridden. The most useful lesson is practical: a pipeline run with defaults silently filtered away half the bases, used a different polishing model, and gave a much lower score, and a matched rerun was needed to tell tool differences from setup differences.
+
+Open questions are the origin of the extra contig in the matched pipeline assembly, the effect of the Flye version, the best Medaka model for these reads, and accuracy outside the 402 BUSCO genes, since no reference genome was used. Results come from one dataset, one organism and one random subsample per cutoff, and should be read as a documented worked example, not as general conclusions about read-length cutoffs or pipeline performance.
+
+---
+
+## 10. Reproducing this analysis
 
 Tool versions: NanoPlot 1.48.0, seqkit 2.14.0, rasusa 5.1.1, Flye 2.9.7-b1802, QUAST 5.3.0, BUSCO 6.1.0, Medaka 2.2.2. Conda environments are in `envs/`.
 
@@ -224,15 +299,10 @@ Raw and subsampled FASTQ files are not included in this repository. The accessio
 
 ---
 
-## 9. Nextflow Workflow & Reproducibility Verification (`subsample_workflow.nf`)
+## 11. Next steps
 
-Ported the length-filtering (`seqkit`) and subsampling (`rasusa`, 50x coverage, 3.7 Mb genome size, seed 42) steps to a parameterized Nextflow DSL2 workflow (`subsample_workflow.nf`) configured with Docker (`docker.config`, `process.stageInMode = 'copy'`) using `quay.io/biocontainers/seqkit:2.8.2--h9ee0642_0` and `ghcr.io/mbhall88/rasusa:2.2.2`.
-
-- **Disk-conscious execution:** Running cutoffs (`1000`, `5000`, `10000`) sequentially via a temporary JSON params file (`-params-file`) and cleaning intermediate `work/` directories (`nextflow clean -f`) between runs kept local `/` usage manageable when staging the ~3 GB raw FASTQ (`SRR41292141_1.fastq.gz`, `md5sum`: `cff8a241fb21caa8fb60ec2c82d74141`).
-- **Verification against manual runs:** Running `subsample_workflow.nf` on the raw FASTQ reproduced the manual `len1kb_50x.fastq.gz`, `len5kb_50x.fastq.gz`, and `len10kb_50x.fastq.gz` datasets identically in both read counts/lengths (`seqkit stats -a`) and uncompressed sequence checksums (`zcat ... | md5sum`):
-
-| Cutoff | Reads (`num_seqs`) | Total Bases (`sum_len`) | `min_len` | `avg_len` | Uncompressed `md5sum` (`zcat ... \| md5sum`) |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **1 kb (`1000`)** | 22,397 | 185,000,444 | 1,000 | 8,260.1 | `4edd09a093942e3e5fc930bd0f601ee8` |
-| **5 kb (`5000`)** | 12,690 | 185,002,063 | 5,000 | 14,578.6 | `f094a823d685b808298ba868f6afe6b4` |
-| **10 kb (`10000`)** | 9,230 | 185,006,537 | 10,001 | 20,044 | `e1157e9594eedea7da074de061834e1d` |
+- Align the third contig of the matched nf-core assembly against the two-contig manual assembly, and test whether Flye 2.9.7 vs. 2.9.5 explains it.
+- Extend my own Nextflow workflow to cover assembly, polishing and evaluation, and add a check that stops the run if the input has less coverage than requested.
+- Repeat the subsampling with several seeds to quantify run-to-run variation.
+- Try a narrower BUSCO lineage if one exists for this species.
+- Compare against a reference assembly of the species, if a suitable one is available.
