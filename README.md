@@ -304,8 +304,6 @@ Raw and subsampled FASTQ files are not included in this repository. The accessio
 - Align the third contig of the matched nf-core assembly against the two-contig manual assembly, and test whether Flye 2.9.7 vs. 2.9.5 explains it.
 - Extend my own Nextflow workflow to cover assembly, polishing and evaluation, and add a check that stops the run if the input has less coverage than requested.
 - Repeat the subsampling with several seeds to quantify run-to-run variation.
-- Try a narrower BUSCO lineage if one exists for this species.
-- Compare against a reference assembly of the species, if a suitable one is available.
 
 ---
 
